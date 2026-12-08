@@ -1,0 +1,11 @@
+[project]
+name = "fairbot-tribes"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.13"
+dependencies = [
+    "rtableau",
+]
+
+[tool.uv.sources]
+rtableau = { git = "https://github.com/transhumanist-atom-understander/wrap-provability" }
