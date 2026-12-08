@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - README.qmd
+      - pyproject.toml
+      - .github/workflows/render-readme.yml
   workflow_dispatch:
 
 permissions:
@@ -28,7 +30,9 @@ jobs:
 
       - name: Build the decider
         working-directory: decide-provability
-        run: lake build
+        run: |
+          elan default "$(cat lean-toolchain)"
+          lake build
 
       - uses: astral-sh/setup-uv@v6
 
