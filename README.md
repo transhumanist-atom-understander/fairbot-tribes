@@ -25,14 +25,9 @@ def conjoin(sentences):
 def argument(premises, conclusion):
     return f'⊡({conjoin(premises)}) → ({conclusion})'
 
-proof = []
-
 def follows(premises, conclusion):
-    proof.append((premises, conclusion))
     return decider.closed(argument(premises, conclusion))
 ```
-
-`follows` asks the decider, and keeps a record of what it was asked, which is used once, to play the second tribe.
 
 ## The game
 
@@ -158,8 +153,6 @@ game = x_bot('Y') + tribe1
 
 both = 'X₁ ∧ Y₁'
 vs_tribe1 = f'¬□□⊥ → {both}'
-
-proof = []
 ```
 
 ### When X is a FairBot
@@ -304,7 +297,7 @@ So $\mathrm{PA}+2$ proves X and `Y` both play 1.
 ## X vs a FairBot of tribe 2
 
 The same argument with 1 and 2 swapped, and `Z` for `Y`.
-X is not quite symmetric, because of the strict comparison, so the decider is asked everything again: each thing it was asked about the game with `Y` is swapped and asked about the game with `Z`.
+X is not quite symmetric, because of the strict comparison, so each lemma is swapped and asserted again, of the game with `Z`.
 
 ``` python
 swapped = str.maketrans('₁₂Y', '₂₁Z')
@@ -312,22 +305,54 @@ swapped = str.maketrans('₁₂Y', '₂₁Z')
 def swap(sentence):
     return sentence.translate(swapped)
 
-game2 = x_bot('Z') + tribe2
+def swap_all(sentences):
+    return [swap(s) for s in sentences]
 
-for premises, conclusion in list(proof):
-    if premises is game:
-        premises = game2
-    else:
-        premises = [swap(p) for p in premises]
-    assert follows(premises, swap(conclusion))
+game = x_bot('Z') + tribe2
 
 vs_tribe2 = swap(vs_tribe1)
-step2 = swap(step1)
-assert decider.closed(step2)
-
 print(vs_tribe2)
 ```
 
     ¬□□⊥ → X₂ ∧ Z₂
+
+When X is a FairBot, now of tribe 2.
+
+``` python
+assert follows(game, swap(f'{d2_first} → {x_is_fairbot}'))
+assert follows(game, swap(y_is_fairbot))
+
+assert follows(swap_all(fairbots), swap(x_persists))
+assert follows(swap_all(fairbots), swap(y_persists))
+assert follows(swap_all(fairbots), swap(fairbot_lemma))
+assert follows(swap_all([fairbot_lemma, x_persists, y_persists]),
+               swap(fairbots_cooperate))
+```
+
+Lemmas about the real game.
+
+``` python
+assert follows(game, swap(halts))
+assert follows(game, swap(never_3))
+assert follows(game, swap(x_persists))
+```
+
+Two cases.
+
+``` python
+assert follows(swap_all(['¬Y₂']), swap(first_case))
+assert follows(swap_all([never_3, x_persists]), swap(second_case))
+assert follows(game, swap(then_c1))
+assert follows(game, swap(main_lemma))
+```
+
+Löb’s theorem.
+
+``` python
+assert follows(swap_all([halts]), swap(induction))
+
+step2 = swap(step1)
+assert decider.closed(step2)
+```
 
 So $\mathrm{PA}+2$ proves X and `Z` both play 2.
