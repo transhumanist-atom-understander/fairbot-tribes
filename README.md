@@ -199,11 +199,18 @@ never_2 = f'¬□□⊥ ∧ ¬{x_1_or_3} → □¬X₂'
 assert follows([then_d2, d2_no_2], never_2)
 ```
 
-That is a contradiction, so `d1` is provable.
+That is a contradiction.
+
+``` python
+not_late = f'¬□□⊥ → ¬({late})'
+assert follows([maybe_2, not_1_or_3, never_2], not_late)
+```
+
+So `d1` is provable.
 
 ``` python
 d1_found = f'¬□□⊥ → {d1}'
-assert follows([not_d1, maybe_2, not_1_or_3, never_2], d1_found)
+assert follows([not_d1, not_late], d1_found)
 ```
 
 `d2` is provable by the same argument with 1 and 2 swapped.
@@ -218,8 +225,10 @@ assert follows(['Δ₃'], swap(then_d2))
 assert follows(game, swap(d2_no_2))
 assert follows(swap_all([then_d2, d2_no_2]), swap(never_2))
 
+assert follows(swap_all([maybe_2, not_1_or_3, never_2]), swap(not_late))
+
 d2_found = swap(d1_found)
-assert follows(swap_all([not_d1, maybe_2, not_1_or_3, never_2]), d2_found)
+assert follows(swap_all([not_d1, not_late]), d2_found)
 ```
 
 So X plays 3.
@@ -295,43 +304,74 @@ assert follows(game, never_3)
 ```
 
 X’s cooperation is provable if true.
+That is easier for the decider without the conditional in X’s definition: X plays 1 if `c1` is found no later than `d1`, and either `d2` is found before `c2` or `c1` is found no later than `c2`.
+A comparison that holds is provable.
 
 ``` python
-assert follows(game, x_persists)
+x_plays_1 = f'X₁ ↔ ({c1} ≼ {d1}) ∧ (({d2} ≺ {c2}) ∨ ({c1} ≼ {c2}))'
+assert follows(game, x_plays_1)
+assert follows([x_plays_1], x_persists)
 ```
 
 ### Two cases
 
-Assume two consistency statements.
-In the first case `Y` provably halts and X doesn’t provably play 1 or 3.
-Then `d2` is found before `c2`, now and provably, because `d2` says that “`Y` plays 1 or 3” is proved before “X plays 1 or 3”.
+Assume two consistency statements, and that `Y` provably halts.
+Either `d2` is provable or it isn’t.
+
+If it is, it is found before `c2`, which isn’t provable.
+That holds now and provably.
+
+``` python
+gave_up = f'¬□□⊥ ∧ {d2} → ⊡({d2_first})'
+assert follows(['¬Y₂'], gave_up)
+```
+
+Then X is a FairBot, and they cooperate.
+
+`d2` says that “`Y` plays 1 or 3” is proved before “X plays 1 or 3”.
+The first of those is proved, because `Y` provably halts.
+If `d2` isn’t provable, the second is proved too, and no later.
 
 ``` python
 y_halts = '□(Y₁ ∨ Y₃)'
 x_1_or_3 = '□(X₁ ∨ X₃)'
 
-first_case = f'¬□□⊥ ∧ {y_halts} ∧ ¬{x_1_or_3} → ⊡({d2_first})'
-assert follows(['¬Y₂'], first_case)
+not_gave_up = f'{y_halts} ∧ ¬{d2} → {x_1_or_3}'
+assert follows(['⊤'], not_gave_up)
 ```
 
-So in the first case X is a FairBot, and they cooperate.
-
-In the second case X provably plays 1 or 3.
-Then X provably provably plays 1, which is `cY`.
+X doesn’t play 3, so it provably provably plays 1, which is `cY`.
 
 ``` python
-second_case = f'¬□□⊥ ∧ {x_1_or_3} → {cY}'
-assert follows([never_3, x_persists], second_case)
+then_cY = f'¬□□⊥ ∧ {x_1_or_3} → {cY}'
+assert follows([never_3, x_persists], then_cY)
 ```
 
-So `Y` provably provably plays 1, which is `c1`.
+Then `dY` isn’t provable.
+It says that “X plays 2 or 3” is proved, and that can’t be provable when X provably provably plays 1.
+
+``` python
+assert follows(game, exclusive)
+
+not_dY = f'¬□□⊥ ∧ {cY} → ¬{dY}'
+assert follows([exclusive], not_dY)
+```
+
+With `cY` provable and `dY` not, `Y` plays 1, now and provably.
+
+``` python
+y_plays_1 = f'{cY} ∧ ¬{dY} → ⊡Y₁'
+assert follows(tribe1, y_plays_1)
+```
+
+That gives `c1`.
 
 ``` python
 then_c1 = f'¬□□⊥ ∧ {cY} → {c1}'
-assert follows(game, then_c1)
+assert follows([not_dY, y_plays_1], then_c1)
 ```
 
-So both play 1.
+With `cY` and `c1` both provable, both play 1.
 
 ``` python
 main_lemma = f'{cY} ∧ {c1} ∧ ¬□□⊥ → {both}'
@@ -340,8 +380,7 @@ assert follows(game, main_lemma)
 
 ### Löb’s theorem
 
-The cases need `Y` to provably halt.
-That follows if the result is provable, which Löb’s theorem lets us assume.
+`Y` provably halts if the result is provable, which Löb’s theorem lets us assume.
 
 ``` python
 induction = f'□({vs_tribe1}) → {y_halts}'
@@ -349,7 +388,7 @@ assert follows([halts], induction)
 ```
 
 The step puts the lemmas together: if the result is provable, it is true.
-The decider times out on the step with everything spelled out, so `R` stands for `d2_first`, and `F` and `G` for `x_is_fairbot` and `y_is_fairbot`.
+The decider times out on the step with everything spelled out, so `D` stands for `d2`, `R` for `d2_first`, and `F` and `G` for `x_is_fairbot` and `y_is_fairbot`.
 A theorem stays one when sentences are substituted for its letters.
 The lemmas are not boxdotted here, for the same reason.
 
@@ -358,8 +397,9 @@ lemmas = [induction,
           '⊡(R → F)',
           '⊡G',
           f'⊡(F ∧ G) → ({fairbots_cooperate})',
-          f'¬□□⊥ ∧ {y_halts} ∧ ¬{x_1_or_3} → ⊡R',
-          second_case,
+          '¬□□⊥ ∧ D → ⊡R',
+          f'{y_halts} ∧ ¬D → {x_1_or_3}',
+          then_cY,
           then_c1,
           main_lemma]
 
@@ -409,15 +449,29 @@ Lemmas about the real game.
 ``` python
 assert follows(game, swap(halts))
 assert follows(game, swap(never_3))
-assert follows(game, swap(x_persists))
+```
+
+X’s cooperation is provable if true.
+This is the one lemma that isn’t swapped, because the comparison between `c1` and `c2` is strict here.
+
+``` python
+c1, d1, c2, d2 = triggers('Z')
+
+x_plays_2 = f'X₂ ↔ ({c2} ≼ {d2}) ∧ (({d1} ≺ {c1}) ∨ ({c2} ≺ {c1}))'
+assert follows(game, x_plays_2)
+assert follows([x_plays_2], swap(x_persists))
 ```
 
 Two cases.
 
 ``` python
-assert follows(swap_all(['¬Y₂']), swap(first_case))
-assert follows(swap_all([never_3, x_persists]), swap(second_case))
-assert follows(game, swap(then_c1))
+assert follows(swap_all(['¬Y₂']), swap(gave_up))
+assert follows(['⊤'], swap(not_gave_up))
+assert follows(swap_all([never_3, x_persists]), swap(then_cY))
+assert follows(game, exclusive)
+assert follows([exclusive], swap(not_dY))
+assert follows(tribe2, swap(y_plays_1))
+assert follows(swap_all([not_dY, y_plays_1]), swap(then_c1))
 assert follows(game, swap(main_lemma))
 ```
 
