@@ -93,7 +93,7 @@ It refers to the search that a tribe 1 FairBot would have carried out.
 
 Likewise, the trigger for action 2 is the statement that $c_2$ comes before $d_2$, the condition for a tribe 2 FairBot to take action 2.
 
-The trigger for defection (outputting 3) is the conjunction of both tribe's defection triggers: $d_1 \land d_2$.
+The trigger for defection (outputting 3) is the conjunction of each tribe's defection triggers: $d_1 \land d_2$.
 
 It might be easier to think of a bot that does multiple searches.
 Like a tribe 1 FairBot, it checks if $c_1$ is before $d_1$.
