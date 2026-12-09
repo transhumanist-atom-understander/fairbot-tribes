@@ -70,7 +70,6 @@ If a comparison between boxes looks like a syntax error to you, you can ignore i
 Similar for $Z$, the FairBot from tribe 2, for which we have $Z_2$ or $Z_3$, depending on if it finds cooperation trigger $c_Z$ or defection trigger $d_Z$.
 The triggers treat 2 as cooperation, and 1 or 3 as defection.
 
-
 ## The bot that cooperates with both tribes
 
 $X$ iterates over all $\mathrm{PA}$ proofs, looking for proofs of any of _four_ different sentences.
@@ -83,8 +82,9 @@ Another is a tribe 2-style cooperation trigger, $c_2$.
 If $X$ finds it, it outputs 2.
 (Explicitly, for an opponent $W$, it is $\Box W_2$.)
 
-Then there are two defection triggers, $d_1$ and $d_2$.
-Finding $d_1$ doesn't make $X$ defect: it makes $X$ stop looking for $c_1$.
+Then there are two sentences $d_1$ and $d_2$.
+They aren't really defection triggers.
+When $X$ finds $d_1$, it stops looking for $c_1$, but doesn't immediately defect.
 Likewise, finding $d_2$ makes it stop looking for $c_2$.
 $X$ outputs 3 only once it has found both.
 
@@ -93,6 +93,15 @@ $d_1$ is simply the defection trigger a tribe 1 bot would have.
 
 And $d_2$ is the defection trigger a tribe 2 bot would have.
 (That is, $\Box (W_1 \lor W_3) \prec \Box (X_1 \lor X_3)$.)
+
+I guess this isn't a simultaneous search bot as I defined it before, defined solely in terms of triggers.
+In fact it might be better to think of it in terms of multiple searches.
+Like a tribe 1 FairBot, it checks if $c_1$ is before $d_1$.
+And like a tribe 2 FairBot, it checks if $c_2$ is before $d_2$.
+It defects if both a tribe 1 and tribe 2 FairBot would have defected.
+If either would have cooperated, it goes with that, giving priority to whichever cooperation came earlier.
+
+## Proof of cooperation too large to fit in this post
 
 This bot achieves mutual cooperation with FairBots from both tribes.
 Furthermore, it defects against DefectBot (which always outputs 3).
@@ -107,4 +116,4 @@ They're machine checked in my vibecoded decision procedure for $\mathrm{R}^-$, [
 Claude broke the argument down into steps which are quickly checked, and I suppose this should also make the argument interpretable.
 But I'm not at the point where I can make an English argument.
 
-
+But you can see everything that went into the decider on [the GitHub repository for this post](https://github.com/transhumanist-atom-understander/fairbot-tribes).
