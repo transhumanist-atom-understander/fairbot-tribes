@@ -67,6 +67,20 @@ tribe2 = [f'Z₂ ↔ {cZ} ≼ {dZ}',
           '¬Z₁']
 ```
 
+Swapping 1 and 2, and `Y` and `Z`, turns one tribe into the other.
+
+```{python}
+swapped = str.maketrans('₁₂YZ', '₂₁ZY')
+
+def swap(sentence):
+    return sentence.translate(swapped)
+
+def swap_all(sentences):
+    return [swap(s) for s in sentences]
+
+assert tribe2 == swap_all(tribe1)
+```
+
 ```{python}
 defectbot = ['W₃', '¬W₁', '¬W₂']
 ```
@@ -102,18 +116,19 @@ The logic doesn't know that two proofs are never found together, so one of the c
 That way X plays at most one action.
 
 ```{python}
-assert follows(x_bot('W'), '¬(X₁ ∧ X₂) ∧ ¬(X₁ ∧ X₃) ∧ ¬(X₂ ∧ X₃)')
+exclusive = '¬(X₁ ∧ X₂) ∧ ¬(X₁ ∧ X₃) ∧ ¬(X₂ ∧ X₃)'
+assert follows(x_bot('W'), exclusive)
 ```
 
 Results:
 
 * X vs a tribe 1 FairBot: $\mathrm{PA}+2$ proves both play 1
 * X vs a tribe 2 FairBot: $\mathrm{PA}+2$ proves both play 2
-* X vs DefectBot: $\mathrm{PA}+3$ proves X plays 3
+* X vs DefectBot: $\mathrm{PA}+2$ proves X plays 3
 
 $\mathrm{PA}+n$ is Peano arithmetic with $n$ consistency assumptions.
 That $\mathrm{PA}+2$ proves a sentence `A` is written `¬□□⊥ → A`.
-That is one more assumption than FairBot needs in each case.
+Against DefectBot that is what FairBot needs, and against a FairBot it is one more than FairBot needs.
 Against a tribe 1 FairBot, `□□Y₂` is provable if $\mathrm{PA}+1$ is inconsistent, so there X can't tell the tribes apart.
 
 The decider times out on each result stated outright, so each is split into lemmas.
@@ -124,7 +139,7 @@ The decider times out on each result stated outright, so each is split into lemm
 c1, d1, c2, d2 = triggers('W')
 game = x_bot('W') + defectbot
 
-vs_defectbot = '¬□□□⊥ → X₃'
+vs_defectbot = '¬□□⊥ → X₃'
 ```
 
 With two consistency assumptions X doesn't play 1 or 2, and plays 3 if both defection triggers are provable.
@@ -134,13 +149,80 @@ reduced = f'¬□□⊥ → ¬X₁ ∧ ¬X₂ ∧ (X₃ ↔ {d1} ∧ {d2})'
 assert follows(game, reduced)
 ```
 
-With three, they are.
+So the result is that both are provable.
+Take `d1` first, and suppose it isn't provable.
+`d1` says that "`W` plays 2 or 3" is proved before "X plays 2 or 3", and the first of those is proved.
+So the second is proved too, and no later.
 
 ```{python}
-d1_found = f'¬□□□⊥ → {d1}'
-d2_found = f'¬□□□⊥ → {d2}'
-assert follows([reduced, 'W₃'], d1_found)
-assert follows([reduced, 'W₃'], d2_found)
+x_2_or_3 = '□(X₂ ∨ X₃)'
+x_1_or_3 = '□(X₁ ∨ X₃)'
+
+late = f'{x_2_or_3} ≼ □(W₂ ∨ W₃)'
+not_d1 = f'¬{d1} → {late}'
+assert follows(['W₃'], not_d1)
+```
+
+If so, and $\mathrm{PA}$ is consistent, X doesn't play 3.
+
+```{python}
+not_3 = f'¬□⊥ ∧ {late} → ¬X₃'
+assert follows(game, not_3)
+```
+
+But X provably plays 2 or 3.
+So if $\mathrm{PA}+1$ is consistent, it is consistent that X plays 2.
+
+```{python}
+maybe_2 = f'¬□□⊥ ∧ {late} → ¬□¬X₂'
+assert follows([not_3], maybe_2)
+```
+
+Then X doesn't provably play 1 or 3.
+
+```{python}
+not_1_or_3 = f'¬□□⊥ ∧ {late} → ¬{x_1_or_3}'
+assert follows([not_3, exclusive], not_1_or_3)
+```
+
+That makes `d2` provable, since "`W` plays 1 or 3" is proved.
+
+```{python}
+then_d2 = f'¬{x_1_or_3} → {d2}'
+assert follows(['W₃'], then_d2)
+```
+
+With two consistency assumptions `c2` is not provable, so `d2` comes first, and X provably doesn't play 2.
+
+```{python}
+d2_no_2 = f'¬□□⊥ ∧ {d2} → □¬X₂'
+assert follows(game, d2_no_2)
+
+never_2 = f'¬□□⊥ ∧ ¬{x_1_or_3} → □¬X₂'
+assert follows([then_d2, d2_no_2], never_2)
+```
+
+That is a contradiction, so `d1` is provable.
+
+```{python}
+d1_found = f'¬□□⊥ → {d1}'
+assert follows([not_d1, maybe_2, not_1_or_3, never_2], d1_found)
+```
+
+`d2` is provable by the same argument with 1 and 2 swapped.
+X is not quite symmetric, because of the strict comparison, so each lemma is swapped and asserted again.
+
+```{python}
+assert follows(['W₃'], swap(not_d1))
+assert follows(game, swap(not_3))
+assert follows([swap(not_3)], swap(maybe_2))
+assert follows([swap(not_3), exclusive], swap(not_1_or_3))
+assert follows(['W₃'], swap(then_d2))
+assert follows(game, swap(d2_no_2))
+assert follows(swap_all([then_d2, d2_no_2]), swap(never_2))
+
+d2_found = swap(d1_found)
+assert follows(swap_all([not_d1, maybe_2, not_1_or_3, never_2]), d2_found)
 ```
 
 So X plays 3.
@@ -148,8 +230,6 @@ So X plays 3.
 ```{python}
 assert follows([reduced, d1_found, d2_found], vs_defectbot)
 ```
-
-I don't know whether two assumptions are enough here.
 
 ## X vs a FairBot of tribe 1
 
@@ -306,14 +386,6 @@ The same argument with 1 and 2 swapped, and `Z` for `Y`.
 X is not quite symmetric, because of the strict comparison, so each lemma is swapped and asserted again, of the game with `Z`.
 
 ```{python}
-swapped = str.maketrans('₁₂Y', '₂₁Z')
-
-def swap(sentence):
-    return sentence.translate(swapped)
-
-def swap_all(sentences):
-    return [swap(s) for s in sentences]
-
 game = x_bot('Z') + tribe2
 
 vs_tribe2 = swap(vs_tribe1)
