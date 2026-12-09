@@ -111,7 +111,8 @@ Results:
 * X vs a tribe 2 FairBot: $\mathrm{PA}+2$ proves both play 2
 * X vs DefectBot: $\mathrm{PA}+3$ proves X plays 3
 
-$\mathrm{PA}+n$ is Peano arithmetic with $n$ consistency assumptions, so "$\mathrm{PA}+2$ proves $A$" is `¬□□⊥ → A`.
+$\mathrm{PA}+n$ is Peano arithmetic with $n$ consistency assumptions.
+That $\mathrm{PA}+2$ proves a sentence `A` is written `¬□□⊥ → A`.
 That is one more assumption than FairBot needs in each case.
 Against a tribe 1 FairBot, `□□Y₂` is provable if $\mathrm{PA}+1$ is inconsistent, so there X can't tell the tribes apart.
 
