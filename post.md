@@ -75,8 +75,9 @@ The triggers treat 2 as cooperation, and 1 or 3 as defection.
 ## The bot that cooperates with both tribes
 
 $X$ iterates over all $\mathrm{PA}$ proofs, looking for proofs of triggers for actions 1, 2 and 3.
+Its action depends on which it finds first.
 
-These will be defined in terms of the trigger sentences that tribes 1 and 2 would use.
+These three triggers will be defined in terms of the trigger sentences that tribes 1 and 2 would use.
 
 Let $c_1$ be a tribe 1-style cooperation trigger.
 (That is, for an opponent $W$, it is $\Box W_1$.)
@@ -84,7 +85,8 @@ Let $c_2$ be a tribe 2-style cooperation trigger (same but checking for action 2
 And let $d_1$ and $d_2$ be the defection triggers tribe 1 and tribe 2 FairBots would use.
 
 The trigger for action 1 is the statement that a tribe 1 FairBot would cooperate and output 1.
-(That is, $\Box c_1 \preceq \Box d_1$: a proof of $c_1$ is found, and no proof of $d_1$ before it.)
+This statement is an assertion that the cooperation trigger $c_1$ comes before the defection trigger $d_1$.
+(That is, $\Box c_1 \preceq \Box d_1$.)
 
 Likewise, the trigger for action 2 is the statement that a tribe 2 FairBot would cooperate in its own dialect, outputting 2.
 
