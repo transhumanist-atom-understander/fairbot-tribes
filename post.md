@@ -52,11 +52,41 @@ That's different than with modal agents, for which inconsistency determines a ch
 ## Two tribes problem with simultaneous search
 
 We're not going to try to achieve cooperation with the original two tribes of modal agent FairBots.
-We're going to consider another two tribes of [simultaneous search FairBots](https://www.lesswrong.com/posts/4Ehdscv6z9avpkmQy/cooperation-with-simultaneous-proof-search).
+We're going to consider another two tribes, consisting of [simultaneous search FairBots](https://www.lesswrong.com/posts/4Ehdscv6z9avpkmQy/cooperation-with-simultaneous-proof-search).
 
 Some notation.
-Let bot $Y$ be from tribe 1.
-$Y$ cooperates (takes action 1) will be written $Y_1$.
-$Y$ defects (takes action 3) is $Y_3$.
+I'll call cooperation trigger sentences $c$, and defection trigger sentences $d$, with different subscripts.
 
-Simliar for $Z$ from 
+Our bot that cooperates with both tribes is $X$.
+$X_1$ means it takes action 1, $X_2$ that it takes action 2.
+
+Let bot $Y$ be from tribe 1.
+It takes action 1 or 3: $Y_1$ or $Y_3$.
+
+Its trigger sentences $c_Y$ and $d_Y$ are as given in the simultaneous search FairBot post.
+That is: $c_Y$ is $\Box X_1$, and $d_Y$ is $\Box X_3 \prec \Box Y_3$.
+You can ignore that for now or read the previous post for an explanation of the notation.
+
+Simliar for $Z$, the FairBot from tribe 2, for which we have $Z_2$ or $Z_3$, depending on if it finds cooperation trigger $c_Z$ or defection trigger $d_Z$.
+
+## The bot that cooperates with both tribes
+
+$X$ iterates over all $\mathrm{PA}$ proofs, looking for proofs of any of _four_ different sentences.
+
+One is a tribe 1-style cooperation condition: we'll call it $c_1$.
+If $X$ finds it, it outputs 1.
+(Explicitly, for an opponent $W$, it is $\Box W_1$.)
+
+Another is a tribe 2-style cooperation condition, $c_2$.
+If $X$ finds it, it outputs 2.
+(Explicitly, for an opponent $W$, it is $\Box W_2$.)
+
+Then there are two defection conditions, $d_1$ and $d_2$, and if $X$ finds either of those, it outputs 3.
+
+$d_1$ is simply the defection condition a tribe 1 bot would have.
+(That is, $\Box W_3 \prec \Box X_3$.)
+
+And $d_2$ is the defection condition a tribe 2 bot would have.
+(That is, $\Box W_3 \prec \Box X_3$.)
+
+
