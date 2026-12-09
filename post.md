@@ -63,30 +63,45 @@ $X_1$ means it takes action 1, $X_2$ that it takes action 2.
 Let bot $Y$ be from tribe 1.
 It takes action 1 or 3: $Y_1$ or $Y_3$.
 
-Its trigger sentences $c_Y$ and $d_Y$ are as given in the simultaneous search FairBot post.
-That is: $c_Y$ is $\Box X_1$, and $d_Y$ is $\Box X_3 \prec \Box Y_3$.
-You can ignore that for now or read the previous post for an explanation of the notation.
+Its trigger sentences $c_Y$ and $d_Y$ are as given in the simultaneous search FairBot post, but with 1 treated as cooperation, and 2 or 3 treated as defection.
+That is: $c_Y$ is $\Box X_1$, and $d_Y$ is $\Box (X_2 \lor X_3) \prec \Box (Y_2 \lor Y_3)$.
+If a comparison between boxes looks like a syntax error to you, you can ignore it for now, or read the previous post for an explanation of the notation.
 
 Simliar for $Z$, the FairBot from tribe 2, for which we have $Z_2$ or $Z_3$, depending on if it finds cooperation trigger $c_Z$ or defection trigger $d_Z$.
+The triggers treat 2 as cooperation, and 1 or 3 as defection.
+
 
 ## The bot that cooperates with both tribes
 
 $X$ iterates over all $\mathrm{PA}$ proofs, looking for proofs of any of _four_ different sentences.
 
-One is a tribe 1-style cooperation condition: we'll call it $c_1$.
+One is a tribe 1-style cooperation trigger: we'll call it $c_1$.
 If $X$ finds it, it outputs 1.
 (Explicitly, for an opponent $W$, it is $\Box W_1$.)
 
-Another is a tribe 2-style cooperation condition, $c_2$.
+Another is a tribe 2-style cooperation trigger, $c_2$.
 If $X$ finds it, it outputs 2.
 (Explicitly, for an opponent $W$, it is $\Box W_2$.)
 
-Then there are two defection conditions, $d_1$ and $d_2$, and if $X$ finds either of those, it outputs 3.
+Then there are two defection triggers, $d_1$ and $d_2$, and if $X$ finds either of those, it outputs 3.
 
-$d_1$ is simply the defection condition a tribe 1 bot would have.
-(That is, $\Box W_3 \prec \Box X_3$.)
+$d_1$ is simply the defection trigger a tribe 1 bot would have.
+(That is, $\Box (X_2 \lor X_3) \prec \Box (W_2 \lor W_3)$.)
 
-And $d_2$ is the defection condition a tribe 2 bot would have.
-(That is, $\Box W_3 \prec \Box X_3$.)
+And $d_2$ is the defection trigger a tribe 2 bot would have.
+(That is, $\Box (X_1 \lor X_3) \prec \Box (W_1 \lor W_3)$.)
+
+This bot achieves mutual cooperation with FairBots from both tribes.
+Furthermore, it defects against DefectBot (which always outputs 3).
+
+We can prove the outcomes of these matches in $\mathrm{PA}+2$.
+($\mathrm{PA}+1$ is $\mathrm{PA}$ plus consistency of $\mathrm{PA}$; $\mathrm{PA}+2$ assumes consistency of $\mathrm{PA}+1$).
+I want to emphasize that the bot itself is not searching for proofs in $\mathrm{PA}+2$.
+This is similar to the modal agent setting, where FairBot searches $\mathrm{PA}$, but we need $\mathrm{PA}+1$ to prove it defects against DefectBot.
+
+I can't really explain the proofs, to be honest.
+They're machine checked in my vibecoded decision procedure for $\mathrm{R}^-$, [which is provability logic extended with the comparison predicate](https://doi.org/10.1016/0003-4843(79)90017-2).
+Claude broke the argument down into steps which are quickly checked, and I suppose this should also make the argument interpretable.
+But I'm not at the point where I can make an English argument.
 
 
