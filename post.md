@@ -96,8 +96,10 @@ $d_1$ is simply the defection trigger a tribe 1 bot would have.
 And $d_2$ is the defection trigger a tribe 2 bot would have.
 (That is, $\Box (W_1 \lor W_3) \prec \Box (X_1 \lor X_3)$.)
 
-I guess this isn't a simultaneous search bot as I defined it before, defined solely in terms of triggers.
-In fact it might be better to think of it in terms of multiple searches.
+This isn't a simultaneous search bot as I defined it before, defined solely in terms of triggers.
+You can "canonicalize" it, but that doesn't make it any easier to understand.
+
+In fact, it might be better to think of it in terms of multiple searches.
 Like a tribe 1 FairBot, it checks if $c_1$ is before $d_1$.
 And like a tribe 2 FairBot, it checks if $c_2$ is before $d_2$.
 It defects (action 3) if both a tribe 1 and tribe 2 FairBot would have defected.
