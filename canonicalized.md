@@ -1,4 +1,4 @@
-# The same, with three triggers
+# The canonicalized bot: three triggers
 
 
 The bot of [the README](README.md) searches for four sentences, and finding some of them changes what it does on finding others.
@@ -6,7 +6,7 @@ This one is a simultaneous search bot with nothing but triggers.
 It searches for proofs of three sentences at once, one for each action, and plays the action of the one it finds first.
 It cooperates with both tribes and defects on DefectBot, in the same game, and $\mathrm{PA}+2$ proves it.
 
-This file is made from `three-triggers.qmd`, a notebook, as the README is from `README.qmd`.
+This file is made from `canonicalized.qmd`, a notebook, as the README is from `README.qmd`, and is rendered the same way.
 Every `assert` below was checked in [the decider](https://github.com/transhumanist-atom-understander/decide-provability) when it was rendered.
 
 ``` python
