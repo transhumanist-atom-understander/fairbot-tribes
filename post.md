@@ -84,11 +84,10 @@ Let $c_1$ be a tribe 1-style cooperation trigger.
 Let $c_2$ be a tribe 2-style cooperation trigger (same but checking for action 2).
 And let $d_1$ and $d_2$ be the defection triggers tribe 1 and tribe 2 FairBots would use.
 
-The trigger for action 1 is the statement that the cooperation trigger $c_1$ is proved before the defection trigger $d_1$.
+The trigger for action 1 is the statement that the tribe 1 cooperation trigger $c_1$ is proved before the defection trigger $d_1$.
 (That is, $\Box c_1 \preceq \Box d_1$.)
 
-This looks like same as for a tribe 1 FairBot, but it's one quotation level deeper.
-A tribe 1 FairBot's trigger sentence would be $c_1$.
+Note that this is not a tribe 1 FairBot's cooperation trigger $c_1$, but a sentence that has $c_1$ in quote marks.
 $X$'s trigger sentence is the assertion, as a PA sentence, that $c_1$ comes before $d_1$ in the enumeration of proofs.
 It refers to the search that a tribe 1 FairBot would have carried out.
 
