@@ -6,7 +6,7 @@ This is the situation from [the Against Modal Agents post](https://github.com/tr
 
 This README is made from `README.qmd`, a notebook.
 Every `assert` below was checked in [the decider](https://github.com/transhumanist-atom-understander/decide-provability) for $\mathrm{R}^-$ when the notebook was rendered.
-To render it yourself, clone the decider, set its directory as the environment variable `DECIDE_PROVABILITY`, then `uv sync` this repo and `sh run.sh`.
+To render it yourself, clone the decider, set its directory as the environment variable `DECIDE_PROVABILITY`, then `uv sync` this repo and `uv run quarto render README.qmd`.
 
 ``` python
 import os
