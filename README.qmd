@@ -324,7 +324,7 @@ Assume two consistency statements, and that `Y` provably halts.
 Either `d2` is provable or it isn't.
 
 If it is, it is found before `c2`, which isn't provable.
-That holds now and provably.
+That is true and provable, which is what `⊡` says.
 
 ```{python}
 gave_up = f'¬□□⊥ ∧ {d2} → ⊡({d2_first})'
@@ -362,7 +362,7 @@ not_dY = f'¬□□⊥ ∧ {cY} → ¬{dY}'
 assert follows([exclusive], not_dY)
 ```
 
-With `cY` provable and `dY` not, `Y` plays 1, now and provably.
+With `cY` provable and `dY` not, `Y` plays 1, and provably plays 1.
 
 ```{python}
 y_plays_1 = f'{cY} ∧ ¬{dY} → ⊡Y₁'
