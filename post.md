@@ -74,36 +74,30 @@ The triggers treat 2 as cooperation, and 1 or 3 as defection.
 
 ## The bot that cooperates with both tribes
 
-$X$ iterates over all $\mathrm{PA}$ proofs, looking for proofs of any of _four_ different sentences.
+$X$ iterates over all $\mathrm{PA}$ proofs, looking for proofs of triggers for actions 1, 2 and 3.
 
-One is a tribe 1-style cooperation trigger: we'll call it $c_1$.
-If $X$ finds it, it outputs 1.
-(Explicitly, for an opponent $W$, it is $\Box W_1$.)
+These will be defined in terms of the trigger sentences that tribes 1 and 2 would use.
 
-Another is a tribe 2-style cooperation trigger, $c_2$.
-If $X$ finds it, it outputs 2.
-(Explicitly, $c_2$ is $\Box W_2$.)
+Let $c_1$ be a tribe 1-style cooperation trigger.
+(That is, for an opponent $W$, it is $\Box W_1$.)
+Let $c_2$ be a tribe 2-style cooperation trigger (same but checking for action 2).
+And let $d_1$ and $d_2$ be the defection triggers tribe 1 and tribe 2 FairBots would use.
 
-Then there are two sentences $d_1$ and $d_2$.
-They aren't really defection triggers.
-When $X$ finds $d_1$, it stops looking for $c_1$, but doesn't immediately defect.
-Likewise, finding $d_2$ makes it stop looking for $c_2$.
-$X$ outputs 3 only once it has found both.
+The trigger for action 1 is the statement that a tribe 1 FairBot would cooperate and output 1.
+(That is, $\Box c_1 \le \Box d_1$).
 
-$d_1$ is simply the defection trigger a tribe 1 bot would have.
-(That is, $\Box (W_2 \lor W_3) \prec \Box (X_2 \lor X_3)$.)
+Likewise, the trigger for action 2 is the statement that a tribe 2 FairBot would cooperate in its own dialect, outputting 2.
 
-And $d_2$ is the defection trigger a tribe 2 bot would have.
-(That is, $\Box (W_1 \lor W_3) \prec \Box (X_1 \lor X_3)$.)
+The trigger for defection (outputting 3) is that both would defect: $d_1 \land d_2$.
 
-This isn't a simultaneous search bot as I defined it before, defined solely in terms of triggers.
-You can "canonicalize" it, but that doesn't make it any easier to understand.
-
-In fact, it might be better to think of it in terms of multiple searches.
+It might be easier to think of a bot that does multiple searches.
 Like a tribe 1 FairBot, it checks if $c_1$ is before $d_1$.
 And like a tribe 2 FairBot, it checks if $c_2$ is before $d_2$.
 It defects (action 3) if both a tribe 1 and tribe 2 FairBot would have defected.
 If either would have cooperated, it goes with their action, giving priority to whichever cooperation came earlier.
+
+But I wanted a bot that does one search with three triggers.
+So instead it looks for proofs about how those multiple searches come out.
 
 ## Proof of cooperation too large to fit in this post
 
