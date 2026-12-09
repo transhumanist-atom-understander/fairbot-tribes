@@ -146,7 +146,7 @@ reduced = f'¬□□⊥ → ¬X₁ ∧ ¬X₂ ∧ (X₃ ↔ {d1} ∧ {d2})'
 assert follows(game, reduced)
 ```
 
-So the result is that both are provable.
+What is left is to show that both are provable.
 Take `d1` first, and suppose it isn’t provable.
 `d1` says that “`Δ` plays 2 or 3” is proved before “X plays 2 or 3”, and the first of those is proved.
 So the second is proved too, and no later.
@@ -368,7 +368,7 @@ assert decider.closed(step1)
 ```
 
 Each lemma follows from the game, whose premises are provable if true.
-So with `π` for the boxdotted premises of the game and `g` for the result, this is Löb’s theorem:
+Löb’s theorem takes it from there, with `π` for the boxdotted premises of the game and `g` for the result:
 
 ``` python
 loeb = '⊡((π → □π) ∧ (π → (□g → g))) → (π → g)'
