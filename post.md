@@ -1,22 +1,22 @@
 FairBot cooperates if there's a proof its opponent cooperates, and defects otherwise.
 That "otherwise" clause requires checking for the nonexistence of a proof.
-If $\mathrm{PA}$ is consistent, everything is provable, so FairBot cooperates.
+If $\mathrm{PA}$ is inconsistent, everything is provable, so FairBot cooperates.
 
 I don't really think it should work like that.
-But [the paper] defined a class of "modal agents" that work the same way.
+But [the paper](https://arxiv.org/abs/1401.5577) defined a class of "modal agents" that work the same way.
 There's some sentence that triggers cooperation, cooperate if there's a proof, defect otherwise.
 
 The same principle was generalized to decision problems with more than two options, in the form of [modal UDT](https://www.lesswrong.com/posts/5bd75cc58225bf0670374ed6/an-implementation-of-m).
 Modal UDT had a chain of "do something if this statement has a proof, otherwise..."
 If $\mathrm{PA}$ is inconsistent, modal UDT recommends the first action in the chain.
 
-Like I said, I didn't think it should work like that, but I couldn't point any specific problem.
-But recently [orthonormal](https://www.lesswrong.com/users/orthonormal) told me about a cooperation problem that cannot be solved by any agent, if inconsistency implies some specific action](https://www.lesswrong.com/posts/6885Zg4cZZc6YLhjf/the-problem-with-modal-agents-is-the-first-action).
+Like I said, I didn't think it should work like that, but I couldn't point to any specific problem.
+But recently [orthonormal](https://www.lesswrong.com/users/orthonormal) told me about [a cooperation problem that cannot be solved by any agent, if inconsistency implies some specific action](https://www.lesswrong.com/posts/6885Zg4cZZc6YLhjf/the-problem-with-modal-agents-is-the-first-action).
 
 In this post I'll explain the cooperation problem again.
 But I'll also explain how it can be solved, if instead of modal agents, we use provability bots that look simultaneously for both cooperation and defection triggers.
 I think these simultaneous search bots make more sense anyway, and previously posted [a simultaneous search FairBot](https://www.lesswrong.com/posts/4Ehdscv6z9avpkmQy/cooperation-with-simultaneous-proof-search).
-Now I can point to something they can do that model agents can't, even though it has little to do with my original motivation.
+Now I can point to something they can do that modal agents can't, even though it has little to do with my original motivation.
 
 ## Two tribes of FairBots
 
@@ -67,7 +67,7 @@ Its trigger sentences $c_Y$ and $d_Y$ are as given in the simultaneous search Fa
 That is: $c_Y$ is $\Box X_1$, and $d_Y$ is $\Box (X_2 \lor X_3) \prec \Box (Y_2 \lor Y_3)$.
 If a comparison between boxes looks like a syntax error to you, you can ignore it for now, or read the previous post for an explanation of the notation.
 
-Simliar for $Z$, the FairBot from tribe 2, for which we have $Z_2$ or $Z_3$, depending on if it finds cooperation trigger $c_Z$ or defection trigger $d_Z$.
+Similar for $Z$, the FairBot from tribe 2, for which we have $Z_2$ or $Z_3$, depending on if it finds cooperation trigger $c_Z$ or defection trigger $d_Z$.
 The triggers treat 2 as cooperation, and 1 or 3 as defection.
 
 
@@ -83,13 +83,16 @@ Another is a tribe 2-style cooperation trigger, $c_2$.
 If $X$ finds it, it outputs 2.
 (Explicitly, for an opponent $W$, it is $\Box W_2$.)
 
-Then there are two defection triggers, $d_1$ and $d_2$, and if $X$ finds either of those, it outputs 3.
+Then there are two defection triggers, $d_1$ and $d_2$.
+Finding $d_1$ doesn't make $X$ defect: it makes $X$ stop looking for $c_1$.
+Likewise, finding $d_2$ makes it stop looking for $c_2$.
+$X$ outputs 3 only once it has found both.
 
 $d_1$ is simply the defection trigger a tribe 1 bot would have.
-(That is, $\Box (X_2 \lor X_3) \prec \Box (W_2 \lor W_3)$.)
+(That is, $\Box (W_2 \lor W_3) \prec \Box (X_2 \lor X_3)$.)
 
 And $d_2$ is the defection trigger a tribe 2 bot would have.
-(That is, $\Box (X_1 \lor X_3) \prec \Box (W_1 \lor W_3)$.)
+(That is, $\Box (W_1 \lor W_3) \prec \Box (X_1 \lor X_3)$.)
 
 This bot achieves mutual cooperation with FairBots from both tribes.
 Furthermore, it defects against DefectBot (which always outputs 3).
