@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - README.qmd
-      - canonicalized.qmd
       - pyproject.toml
       - .github/workflows/render-readme.yml
   workflow_dispatch:
@@ -43,12 +42,11 @@ jobs:
         run: |
           uv sync
           uv run quarto render README.qmd
-          uv run quarto render canonicalized.qmd
 
       - name: Commit README.md
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md canonicalized.md
-          git diff --cached --quiet || git commit -m "Render README.md and canonicalized.md"
+          git add README.md
+          git diff --cached --quiet || git commit -m "Render README.md from README.qmd"
           git push
