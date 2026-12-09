@@ -46,15 +46,8 @@ That won't come up in the matches we'll consider.
 What if both are provable?
 Then the choice depends on the search order.
 I'll call that "indeterminate", and focus on what we can prove regardless of search order.
-
 If $\mathrm{PA}$ is inconsistent, then the choice is indeterminate.
-Proving cooperation will always require working at least in $\mathrm{PA}+1$ (that is, $\mathrm{PA} plus consistency of $\mathrm{PA}$).
-In fact, for the two tribes problem we'll need $\mathrm{PA}+2$.
-
-That seemed unfair; can't we just use consistency assumptions for modal agents then?
-But modal agents that search in $\mathrm{PA}+1$ or $\mathrm{PA}+2$ don't solve the problem.
-They're still modal agents, with a cooperation trigger of the form "if consistency, then..."
-The reasoning above applies unchanged.
+That's different than with modal agents, for which inconsistency determines a choice.
 
 ## Two tribes problem with simultaneous search
 
