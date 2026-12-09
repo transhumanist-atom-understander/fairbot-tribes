@@ -84,11 +84,11 @@ Let $c_2$ be a tribe 2-style cooperation trigger (same but checking for action 2
 And let $d_1$ and $d_2$ be the defection triggers tribe 1 and tribe 2 FairBots would use.
 
 The trigger for action 1 is the statement that a tribe 1 FairBot would cooperate and output 1.
-(That is, $\Box c_1 \le \Box d_1$).
+(That is, $\Box c_1 \preceq \Box d_1$: a proof of $c_1$ is found, and no proof of $d_1$ before it.)
 
 Likewise, the trigger for action 2 is the statement that a tribe 2 FairBot would cooperate in its own dialect, outputting 2.
 
-The trigger for defection (outputting 3) is that both would defect: $d_1 \land d_2$.
+The trigger for defection (outputting 3) is both defection triggers together: $d_1 \land d_2$.
 
 It might be easier to think of a bot that does multiple searches.
 Like a tribe 1 FairBot, it checks if $c_1$ is before $d_1$.
