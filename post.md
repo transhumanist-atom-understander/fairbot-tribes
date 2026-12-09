@@ -84,13 +84,17 @@ Let $c_1$ be a tribe 1-style cooperation trigger.
 Let $c_2$ be a tribe 2-style cooperation trigger (same but checking for action 2).
 And let $d_1$ and $d_2$ be the defection triggers tribe 1 and tribe 2 FairBots would use.
 
-The trigger for action 1 is the statement that a tribe 1 FairBot would cooperate and output 1.
-This statement is an assertion that the cooperation trigger $c_1$ comes before the defection trigger $d_1$.
+The trigger for action 1 is the statement that the cooperation trigger $c_1$ is proved before the defection trigger $d_1$.
 (That is, $\Box c_1 \preceq \Box d_1$.)
 
-Likewise, the trigger for action 2 is the statement that a tribe 2 FairBot would cooperate in its own dialect, outputting 2.
+This looks like same as for a tribe 1 FairBot, but it's one quotation level deeper.
+A tribe 1 FairBot's trigger sentence would be $c_1$.
+$X$'s trigger sentence is the assertion, as a PA sentence, that $c_1$ comes before $d_1$ in the enumeration of proofs.
+It refers to the search that a tribe 1 FairBot would have carried out.
 
-The trigger for defection (outputting 3) is both defection triggers together: $d_1 \land d_2$.
+Likewise, the trigger for action 2 is the statement that $c_2$ comes before $d_2$, the condition for a tribe 2 FairBot to take action 2.
+
+The trigger for defection (outputting 3) is the conjunction of both tribe's defection triggers: $d_1 \land d_2$.
 
 It might be easier to think of a bot that does multiple searches.
 Like a tribe 1 FairBot, it checks if $c_1$ is before $d_1$.
