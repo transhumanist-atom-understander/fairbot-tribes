@@ -38,10 +38,10 @@ DefectBot always plays 3.
 
 `X₁` means X plays 1 against the opponent at hand, and so on.
 
-`Y` is a FairBot of tribe 1.
+Y is a FairBot of tribe 1.
 It searches for proofs of two sentences at once: `cY`, its cooperation trigger, and `dY`, its defection trigger.
 So `□cY ≼ □dY` says that a proof of `cY` is found, and no proof of `dY` before it.
-To `Y`, anything but 1 is defection.
+To Y, anything but 1 is defection.
 
 ``` python
 cY = '□X₁'
@@ -52,7 +52,7 @@ tribe1 = [f'Y₁ ↔ □{cY} ≼ □{dY}',
           '¬Y₂']
 ```
 
-`Z` is a FairBot of tribe 2, the same with 1 and 2 swapped.
+Z is a FairBot of tribe 2, the same with 1 and 2 swapped.
 
 ``` python
 cZ = '□X₂'
@@ -63,7 +63,7 @@ tribe2 = [f'Z₂ ↔ □{cZ} ≼ □{dZ}',
           '¬Z₁']
 ```
 
-Swapping 1 and 2, and `Y` and `Z`, turns one tribe into the other.
+Swapping 1 and 2, and Y and Z, turns one tribe into the other.
 
 ``` python
 swapped = str.maketrans('₁₂YZ', '₂₁ZY')
@@ -77,7 +77,7 @@ def swap_all(sentences):
 assert tribe2 == swap_all(tribe1)
 ```
 
-`Δ` is DefectBot.
+Δ is DefectBot.
 
 ``` python
 defectbot = ['Δ₃', '¬Δ₁', '¬Δ₂']
@@ -85,8 +85,8 @@ defectbot = ['Δ₃', '¬Δ₁', '¬Δ₂']
 
 ## The bot
 
-Against an opponent `W`, X searches for proofs of four sentences at once.
-`c1` and `d1` are the triggers a tribe 1 FairBot would use against `W`, and `c2` and `d2` those a tribe 2 FairBot would use.
+Against an opponent W, X searches for proofs of four sentences at once.
+`c1` and `d1` are the triggers a tribe 1 FairBot would use against W, and `c2` and `d2` those a tribe 2 FairBot would use.
 
 ``` python
 def triggers(W):
@@ -149,7 +149,7 @@ assert follows(game, reduced)
 
 What is left is to show that both are provable.
 Take `d1` first, and suppose it isn’t provable.
-`d1` says that “`Δ` plays 2 or 3” is proved before “X plays 2 or 3”, and the first of those is proved.
+`d1` says that “Δ plays 2 or 3” is proved before “X plays 2 or 3”, and the first of those is proved.
 So the second is proved too, and no later.
 
 ``` python
@@ -183,7 +183,7 @@ not_1_or_3 = f'¬□□⊥ ∧ {late} → ¬{x_1_or_3}'
 assert follows([not_3, exclusive], not_1_or_3)
 ```
 
-That makes `d2` provable, since “`Δ` plays 1 or 3” is proved.
+That makes `d2` provable, since “Δ plays 1 or 3” is proved.
 
 ``` python
 then_d2 = f'¬{x_1_or_3} → □{d2}'
@@ -259,7 +259,7 @@ x_is_fairbot = f'(X₁ ↔ □{c1} ≼ □{d1}) ∧ ((X₂ ∨ X₃) ↔ □{d1}
 assert follows(game, f'{d2_first} → {x_is_fairbot}')
 ```
 
-`Y` is one, given that it never plays 2.
+Y is one, given that it never plays 2.
 
 ``` python
 y_is_fairbot = f'(Y₁ ↔ □{cY} ≼ □{dY}) ∧ ((Y₂ ∨ Y₃) ↔ □{dY} ≺ □{cY})'
@@ -290,7 +290,7 @@ assert follows([fairbot_lemma, x_persists, y_persists], fairbots_cooperate)
 
 ### Lemmas about the real game
 
-If $\mathrm{PA}+1$ is inconsistent, `Y` halts.
+If $\mathrm{PA}+1$ is inconsistent, Y halts.
 
 ``` python
 halts = '□□⊥ → Y₁ ∨ Y₃'
@@ -316,7 +316,7 @@ assert follows([x_plays_1], x_persists)
 
 ### Two cases
 
-Assume two consistency statements, and that `Y` provably halts.
+Assume two consistency statements, and that Y provably halts.
 Either `d2` is provable or it isn’t.
 
 If it is, it is found before `c2`, which isn’t provable.
@@ -329,8 +329,8 @@ assert follows(['¬Y₂'], gave_up)
 
 Then X is a FairBot, and they cooperate.
 
-`d2` says that “`Y` plays 1 or 3” is proved before “X plays 1 or 3”.
-The first of those is proved, because `Y` provably halts.
+`d2` says that “Y plays 1 or 3” is proved before “X plays 1 or 3”.
+The first of those is proved, because Y provably halts.
 If `d2` isn’t provable, the second is proved too, and no later.
 
 ``` python
@@ -359,7 +359,7 @@ not_dY = f'¬□□⊥ ∧ □{cY} → ¬□{dY}'
 assert follows([exclusive], not_dY)
 ```
 
-With `cY` provable and `dY` not, `Y` plays 1, and provably plays 1.
+With `cY` provable and `dY` not, Y plays 1, and provably plays 1.
 
 ``` python
 y_plays_1 = f'□{cY} ∧ ¬□{dY} → ⊡Y₁'
@@ -382,7 +382,7 @@ assert follows(game, main_lemma)
 
 ### Löb’s theorem
 
-`Y` provably halts if the result is provable, which Löb’s theorem lets us assume.
+Y provably halts if the result is provable, which Löb’s theorem lets us assume.
 
 ``` python
 induction = f'□({vs_tribe1}) → {y_halts}'
@@ -417,12 +417,12 @@ loeb = '⊡((π → □π) ∧ (π → (□g → g))) → (π → g)'
 assert decider.closed(loeb)
 ```
 
-So $\mathrm{PA}+2$ proves X and `Y` both play 1.
+So $\mathrm{PA}+2$ proves X and Y both play 1.
 
 ## X vs a FairBot of tribe 2
 
-The same argument with 1 and 2 swapped, and `Z` for `Y`.
-X is not quite symmetric, because of the strict comparison, so each lemma is swapped and asserted again, of the game with `Z`.
+The same argument with 1 and 2 swapped, and Z for Y.
+X is not quite symmetric, because of the strict comparison, so each lemma is swapped and asserted again, of the game with Z.
 
 ``` python
 game = x_bot('Z') + tribe2
@@ -486,4 +486,4 @@ step2 = swap(step1)
 assert decider.closed(step2)
 ```
 
-So $\mathrm{PA}+2$ proves X and `Z` both play 2.
+So $\mathrm{PA}+2$ proves X and Z both play 2.
