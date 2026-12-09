@@ -39,26 +39,27 @@ DefectBot always plays 3.
 `X₁` means X plays 1 against the opponent at hand, and so on.
 
 `Y` is a FairBot of tribe 1.
-It searches for two proofs at once: `cY`, its cooperation trigger, and `dY`, its defection trigger.
+It searches for proofs of two sentences at once: `cY`, its cooperation trigger, and `dY`, its defection trigger.
+So `□cY ≼ □dY` says that a proof of `cY` is found, and no proof of `dY` before it.
 To `Y`, anything but 1 is defection.
 
 ``` python
-cY = '□□X₁'
-dY = '□(□(X₂ ∨ X₃) ≺ □(Y₂ ∨ Y₃))'
+cY = '□X₁'
+dY = '(□(X₂ ∨ X₃) ≺ □(Y₂ ∨ Y₃))'
 
-tribe1 = [f'Y₁ ↔ {cY} ≼ {dY}',
-          f'Y₃ ↔ {dY} ≺ {cY}',
+tribe1 = [f'Y₁ ↔ □{cY} ≼ □{dY}',
+          f'Y₃ ↔ □{dY} ≺ □{cY}',
           '¬Y₂']
 ```
 
 `Z` is a FairBot of tribe 2, the same with 1 and 2 swapped.
 
 ``` python
-cZ = '□□X₂'
-dZ = '□(□(X₁ ∨ X₃) ≺ □(Z₁ ∨ Z₃))'
+cZ = '□X₂'
+dZ = '(□(X₁ ∨ X₃) ≺ □(Z₁ ∨ Z₃))'
 
-tribe2 = [f'Z₂ ↔ {cZ} ≼ {dZ}',
-          f'Z₃ ↔ {dZ} ≺ {cZ}',
+tribe2 = [f'Z₂ ↔ □{cZ} ≼ □{dZ}',
+          f'Z₃ ↔ □{dZ} ≺ □{cZ}',
           '¬Z₁']
 ```
 
@@ -84,19 +85,19 @@ defectbot = ['Δ₃', '¬Δ₁', '¬Δ₂']
 
 ## The bot
 
-Against an opponent `W`, X searches for four proofs at once.
+Against an opponent `W`, X searches for proofs of four sentences at once.
 `c1` and `d1` are the triggers a tribe 1 FairBot would use against `W`, and `c2` and `d2` those a tribe 2 FairBot would use.
 
 ``` python
 def triggers(W):
-    c1 = f'□□{W}₁'
-    d1 = f'□(□({W}₂ ∨ {W}₃) ≺ □(X₂ ∨ X₃))'
-    c2 = f'□□{W}₂'
-    d2 = f'□(□({W}₁ ∨ {W}₃) ≺ □(X₁ ∨ X₃))'
+    c1 = f'□{W}₁'
+    d1 = f'(□({W}₂ ∨ {W}₃) ≺ □(X₂ ∨ X₃))'
+    c2 = f'□{W}₂'
+    d2 = f'(□({W}₁ ∨ {W}₃) ≺ □(X₁ ∨ X₃))'
     return c1, d1, c2, d2
 ```
 
-`c1 ≼ d1` is what it takes for a tribe 1 FairBot to cooperate, and `c2 ≼ d2` for a tribe 2 FairBot.
+`□c1 ≼ □d1` is what it takes for a tribe 1 FairBot to cooperate, and `□c2 ≼ □d2` for a tribe 2 FairBot.
 X plays 1 if the first holds, unless the second holds and got there first.
 It plays 2 the other way round.
 It plays 3 if both defection triggers come before their cooperation triggers.
@@ -104,9 +105,9 @@ It plays 3 if both defection triggers come before their cooperation triggers.
 ``` python
 def x_bot(W):
     c1, d1, c2, d2 = triggers(W)
-    return [f'X₁ ↔ ({c1} ≼ {d1}) ∧ ({c2} ≼ {d2} → {c1} ≼ {c2})',
-            f'X₂ ↔ ({c2} ≼ {d2}) ∧ ({c1} ≼ {d1} → {c2} ≺ {c1})',
-            f'X₃ ↔ ({d1} ≺ {c1}) ∧ ({d2} ≺ {c2})']
+    return [f'X₁ ↔ (□{c1} ≼ □{d1}) ∧ (□{c2} ≼ □{d2} → □{c1} ≼ □{c2})',
+            f'X₂ ↔ (□{c2} ≼ □{d2}) ∧ (□{c1} ≼ □{d1} → □{c2} ≺ □{c1})',
+            f'X₃ ↔ (□{d1} ≺ □{c1}) ∧ (□{d2} ≺ □{c2})']
 ```
 
 The logic doesn’t know that two proofs are never found together, so one of the comparisons between `c1` and `c2` is strict.
@@ -142,7 +143,7 @@ vs_defectbot = '¬□□⊥ → X₃'
 With two consistency assumptions X doesn’t play 1 or 2, and plays 3 if both defection triggers are provable.
 
 ``` python
-reduced = f'¬□□⊥ → ¬X₁ ∧ ¬X₂ ∧ (X₃ ↔ {d1} ∧ {d2})'
+reduced = f'¬□□⊥ → ¬X₁ ∧ ¬X₂ ∧ (X₃ ↔ □{d1} ∧ □{d2})'
 assert follows(game, reduced)
 ```
 
@@ -156,7 +157,7 @@ x_2_or_3 = '□(X₂ ∨ X₃)'
 x_1_or_3 = '□(X₁ ∨ X₃)'
 
 late = f'{x_2_or_3} ≼ □(Δ₂ ∨ Δ₃)'
-not_d1 = f'¬{d1} → {late}'
+not_d1 = f'¬□{d1} → {late}'
 assert follows(['Δ₃'], not_d1)
 ```
 
@@ -185,14 +186,14 @@ assert follows([not_3, exclusive], not_1_or_3)
 That makes `d2` provable, since “`Δ` plays 1 or 3” is proved.
 
 ``` python
-then_d2 = f'¬{x_1_or_3} → {d2}'
+then_d2 = f'¬{x_1_or_3} → □{d2}'
 assert follows(['Δ₃'], then_d2)
 ```
 
 With two consistency assumptions `c2` is not provable, so `d2` comes first, and X provably doesn’t play 2.
 
 ``` python
-d2_no_2 = f'¬□□⊥ ∧ {d2} → □¬X₂'
+d2_no_2 = f'¬□□⊥ ∧ □{d2} → □¬X₂'
 assert follows(game, d2_no_2)
 
 never_2 = f'¬□□⊥ ∧ ¬{x_1_or_3} → □¬X₂'
@@ -209,7 +210,7 @@ assert follows([maybe_2, not_1_or_3, never_2], not_late)
 So `d1` is provable.
 
 ``` python
-d1_found = f'¬□□⊥ → {d1}'
+d1_found = f'¬□□⊥ → □{d1}'
 assert follows([not_d1, not_late], d1_found)
 ```
 
@@ -253,15 +254,15 @@ If `d2` is found before `c2`, the tribe 2 half of X is out of the way, and X is 
 To it, playing 2 or 3 is defection.
 
 ``` python
-d2_first = f'{d2} ≺ {c2}'
-x_is_fairbot = f'(X₁ ↔ {c1} ≼ {d1}) ∧ ((X₂ ∨ X₃) ↔ {d1} ≺ {c1})'
+d2_first = f'□{d2} ≺ □{c2}'
+x_is_fairbot = f'(X₁ ↔ □{c1} ≼ □{d1}) ∧ ((X₂ ∨ X₃) ↔ □{d1} ≺ □{c1})'
 assert follows(game, f'{d2_first} → {x_is_fairbot}')
 ```
 
 `Y` is one, given that it never plays 2.
 
 ``` python
-y_is_fairbot = f'(Y₁ ↔ {cY} ≼ {dY}) ∧ ((Y₂ ∨ Y₃) ↔ {dY} ≺ {cY})'
+y_is_fairbot = f'(Y₁ ↔ □{cY} ≼ □{dY}) ∧ ((Y₂ ∨ Y₃) ↔ □{dY} ≺ □{cY})'
 assert follows(game, y_is_fairbot)
 ```
 
@@ -308,7 +309,7 @@ That is easier for the decider without the conditional in X’s definition: X pl
 A comparison that holds is provable.
 
 ``` python
-x_plays_1 = f'X₁ ↔ ({c1} ≼ {d1}) ∧ (({d2} ≺ {c2}) ∨ ({c1} ≼ {c2}))'
+x_plays_1 = f'X₁ ↔ (□{c1} ≼ □{d1}) ∧ ((□{d2} ≺ □{c2}) ∨ (□{c1} ≼ □{c2}))'
 assert follows(game, x_plays_1)
 assert follows([x_plays_1], x_persists)
 ```
@@ -322,7 +323,7 @@ If it is, it is found before `c2`, which isn’t provable.
 That is true and provable, which is what `⊡` says.
 
 ``` python
-gave_up = f'¬□□⊥ ∧ {d2} → ⊡({d2_first})'
+gave_up = f'¬□□⊥ ∧ □{d2} → ⊡({d2_first})'
 assert follows(['¬Y₂'], gave_up)
 ```
 
@@ -336,14 +337,15 @@ If `d2` isn’t provable, the second is proved too, and no later.
 y_halts = '□(Y₁ ∨ Y₃)'
 x_1_or_3 = '□(X₁ ∨ X₃)'
 
-not_gave_up = f'{y_halts} ∧ ¬{d2} → {x_1_or_3}'
+not_gave_up = f'{y_halts} ∧ ¬□{d2} → {x_1_or_3}'
 assert follows(['⊤'], not_gave_up)
 ```
 
-X doesn’t play 3, so it provably provably plays 1, which is `cY`.
+X doesn’t play 3, so it provably provably plays 1.
+That is, `cY` is provable.
 
 ``` python
-then_cY = f'¬□□⊥ ∧ {x_1_or_3} → {cY}'
+then_cY = f'¬□□⊥ ∧ {x_1_or_3} → □{cY}'
 assert follows([never_3, x_persists], then_cY)
 ```
 
@@ -353,28 +355,28 @@ It says that “X plays 2 or 3” is proved, and that can’t be provable when X
 ``` python
 assert follows(game, exclusive)
 
-not_dY = f'¬□□⊥ ∧ {cY} → ¬{dY}'
+not_dY = f'¬□□⊥ ∧ □{cY} → ¬□{dY}'
 assert follows([exclusive], not_dY)
 ```
 
 With `cY` provable and `dY` not, `Y` plays 1, and provably plays 1.
 
 ``` python
-y_plays_1 = f'{cY} ∧ ¬{dY} → ⊡Y₁'
+y_plays_1 = f'□{cY} ∧ ¬□{dY} → ⊡Y₁'
 assert follows(tribe1, y_plays_1)
 ```
 
-That gives `c1`.
+So `c1` is provable.
 
 ``` python
-then_c1 = f'¬□□⊥ ∧ {cY} → {c1}'
+then_c1 = f'¬□□⊥ ∧ □{cY} → □{c1}'
 assert follows([not_dY, y_plays_1], then_c1)
 ```
 
 With `cY` and `c1` both provable, both play 1.
 
 ``` python
-main_lemma = f'{cY} ∧ {c1} ∧ ¬□□⊥ → {both}'
+main_lemma = f'□{cY} ∧ □{c1} ∧ ¬□□⊥ → {both}'
 assert follows(game, main_lemma)
 ```
 
@@ -388,7 +390,7 @@ assert follows([halts], induction)
 ```
 
 The step puts the lemmas together: if the result is provable, it is true.
-The decider times out on the step with everything spelled out, so `D` stands for `d2`, `R` for `d2_first`, and `F` and `G` for `x_is_fairbot` and `y_is_fairbot`.
+The decider times out on the step with everything spelled out, so `D` stands for `□d2`, `R` for `d2_first`, and `F` and `G` for `x_is_fairbot` and `y_is_fairbot`.
 A theorem stays one when sentences are substituted for its letters.
 The lemmas are not boxdotted here, for the same reason.
 
@@ -457,7 +459,7 @@ This is the one lemma that isn’t swapped, because the comparison between `c1` 
 ``` python
 c1, d1, c2, d2 = triggers('Z')
 
-x_plays_2 = f'X₂ ↔ ({c2} ≼ {d2}) ∧ (({d1} ≺ {c1}) ∨ ({c2} ≺ {c1}))'
+x_plays_2 = f'X₂ ↔ (□{c2} ≼ □{d2}) ∧ ((□{d1} ≺ □{c1}) ∨ (□{c2} ≺ □{c1}))'
 assert follows(game, x_plays_2)
 assert follows([x_plays_2], swap(x_persists))
 ```
