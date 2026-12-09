@@ -21,7 +21,7 @@ Now I can point to something they can do that modal agents can't, even though it
 
 There are two tribes of FairBots, unable to achieve cooperation with each other due to a difference in dialect.
 In this part of the world, bots can take three actions: 1, 2, or 3.
-Tribe 1 cooperates by taking action 1, and recognizes any other action as defection, though they always cooperate by taking action 3.
+Tribe 1 cooperates by taking action 1, and recognizes any other action as defection, though they always defect by taking action 3.
 Tribe 2 also defects by taking action 3, but cooperates by taking action 2, and thinks action 1 is defection.
 
 Our task: design a bot that will cooperate with both tribes.
