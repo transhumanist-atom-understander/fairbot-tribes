@@ -64,17 +64,6 @@ tribe2 = [f'Z₂ ↔ □{cZ} ≼ □{dZ}',
           '¬Z₁']
 ```
 
-Swapping 1 and 2, and Y and Z, turns one tribe into the other.
-
-``` python
-swapped = str.maketrans('₁₂YZ', '₂₁ZY')
-
-def swap(sentence):
-    return sentence.translate(swapped)
-
-assert tribe2 == [swap(s) for s in tribe1]
-```
-
 Δ is DefectBot.
 
 ``` python
@@ -140,30 +129,6 @@ That $\mathrm{PA}+2$ proves a sentence `A` is written `¬□□⊥ → A`.
 Against DefectBot that is what FairBot needs, and against a FairBot it is one more than FairBot needs.
 Against a tribe 1 FairBot, `□□Y₂` is provable if $\mathrm{PA}+1$ is inconsistent, so there X can’t tell the tribes apart.
 
-### Mirrored chains
-
-Some arguments are made once for 1 and again for 2.
-The second time, each lemma is the first with 1 and 2 swapped, and the chain is checked again from the start.
-
-Because of the strict comparison, swapping 1 and 2 in a line of X’s definition doesn’t give a line of X’s definition.
-So where a lemma has a line of X’s definition, the mirrored lemma has the line of X’s own definition that the swap is closest to.
-
-``` python
-def mirror(chain, W):
-    V = swap(W)
-    lines = x_bot(W) + x_unconditional(W)
-    closest = [x_bot(V)[1], x_bot(V)[0], x_bot(V)[2],
-               x_unconditional(V)[1], x_unconditional(V)[0]]
-    own = dict(zip(lines, closest))
-    own[exclusive] = exclusive
-
-    def mirrored(sentence):
-        return own.get(sentence, swap(sentence))
-
-    return [([mirrored(p) for p in premises], mirrored(conclusion))
-            for premises, conclusion in chain]
-```
-
 ## X vs DefectBot
 
 ``` python
@@ -189,12 +154,7 @@ X plays at most one action.
 chain.append((x, exclusive))
 ```
 
-What is left is to show that both triggers are provable.
-The argument for `d1` is a chain of its own, to be mirrored for `d2`.
-
-``` python
-half = []
-```
+What is left is to show that both triggers are provable, `d1` first.
 
 Suppose `d1` isn’t provable.
 `d1` says that “Δ plays 2 or 3” is proved before “X plays 2 or 3”, and the first of those is proved.
@@ -206,14 +166,14 @@ x_1_or_3 = '□(X₁ ∨ X₃)'
 
 late = f'{x_2_or_3} ≼ □(Δ₂ ∨ Δ₃)'
 not_d1 = f'¬□{d1} → {late}'
-half.append((['Δ₃'], not_d1))
+chain.append((['Δ₃'], not_d1))
 ```
 
 If so, and $\mathrm{PA}$ is consistent, X doesn’t play 3.
 
 ``` python
 not_3 = f'¬□⊥ ∧ {late} → ¬X₃'
-half.append((game, not_3))
+chain.append((game, not_3))
 ```
 
 But X provably plays 2 or 3.
@@ -221,55 +181,109 @@ So if $\mathrm{PA}+1$ is consistent, it is consistent that X plays 2.
 
 ``` python
 maybe_2 = f'¬□□⊥ ∧ {late} → ¬□¬X₂'
-half.append(([not_3], maybe_2))
+chain.append(([not_3], maybe_2))
 ```
 
 Then X doesn’t provably play 1 or 3.
 
 ``` python
 not_1_or_3 = f'¬□□⊥ ∧ {late} → ¬{x_1_or_3}'
-half.append(([not_3, exclusive], not_1_or_3))
+chain.append(([not_3, exclusive], not_1_or_3))
 ```
 
 That makes `d2` provable, since “Δ plays 1 or 3” is proved.
 
 ``` python
 then_d2 = f'¬{x_1_or_3} → □{d2}'
-half.append((['Δ₃'], then_d2))
+chain.append((['Δ₃'], then_d2))
 ```
 
 With two consistency assumptions `c2` is not provable, so `d2` comes first, and X provably doesn’t play 2.
 
 ``` python
 d2_no_2 = f'¬□□⊥ ∧ □{d2} → □¬X₂'
-half.append((game, d2_no_2))
+chain.append((game, d2_no_2))
 
 never_2 = f'¬□□⊥ ∧ ¬{x_1_or_3} → □¬X₂'
-half.append(([then_d2, d2_no_2], never_2))
+chain.append(([then_d2, d2_no_2], never_2))
 ```
 
 That is a contradiction.
 
 ``` python
 not_late = f'¬□□⊥ → ¬({late})'
-half.append(([maybe_2, not_1_or_3, never_2], not_late))
+chain.append(([maybe_2, not_1_or_3, never_2], not_late))
 ```
 
 So `d1` is provable.
 
 ``` python
 d1_found = f'¬□□⊥ → □{d1}'
-half.append(([not_d1, not_late], d1_found))
+chain.append(([not_d1, not_late], d1_found))
 ```
 
-`d2` is provable by the mirrored argument.
+Now the same for `d2`.
+Suppose it isn’t provable.
+`d2` says that “Δ plays 1 or 3” is proved before “X plays 1 or 3”, and the first of those is proved.
+So the second is proved too, and no later.
+
+``` python
+late = f'{x_1_or_3} ≼ □(Δ₁ ∨ Δ₃)'
+not_d2 = f'¬□{d2} → {late}'
+chain.append((['Δ₃'], not_d2))
+```
+
+If so, and $\mathrm{PA}$ is consistent, X doesn’t play 3.
+
+``` python
+not_3 = f'¬□⊥ ∧ {late} → ¬X₃'
+chain.append((game, not_3))
+```
+
+But X provably plays 1 or 3.
+So if $\mathrm{PA}+1$ is consistent, it is consistent that X plays 1.
+
+``` python
+maybe_1 = f'¬□□⊥ ∧ {late} → ¬□¬X₁'
+chain.append(([not_3], maybe_1))
+```
+
+Then X doesn’t provably play 2 or 3.
+
+``` python
+not_2_or_3 = f'¬□□⊥ ∧ {late} → ¬{x_2_or_3}'
+chain.append(([not_3, exclusive], not_2_or_3))
+```
+
+That makes `d1` provable, since “Δ plays 2 or 3” is proved.
+
+``` python
+then_d1 = f'¬{x_2_or_3} → □{d1}'
+chain.append((['Δ₃'], then_d1))
+```
+
+With two consistency assumptions `c1` is not provable, so `d1` comes first, and X provably doesn’t play 1.
+
+``` python
+d1_no_1 = f'¬□□⊥ ∧ □{d1} → □¬X₁'
+chain.append((game, d1_no_1))
+
+never_1 = f'¬□□⊥ ∧ ¬{x_2_or_3} → □¬X₁'
+chain.append(([then_d1, d1_no_1], never_1))
+```
+
+That is a contradiction.
+
+``` python
+not_late = f'¬□□⊥ → ¬({late})'
+chain.append(([maybe_1, not_2_or_3, never_1], not_late))
+```
+
+So `d2` is provable.
 
 ``` python
 d2_found = f'¬□□⊥ → □{d2}'
-assert d2_found == swap(d1_found)
-
-chain += half
-chain += mirror(half, 'Δ')
+chain.append(([not_d2, not_late], d2_found))
 ```
 
 So X plays 3.
@@ -519,16 +533,239 @@ So $\mathrm{PA}+2$ proves X and Y both play 1.
 
 ## X vs a FairBot of tribe 2
 
-The mirrored argument, with Z for Y.
+The same argument as against tribe 1, written out again with 1 and 2 the other way round, and Z for Y.
 
 ``` python
-game = x_bot('Z') + tribe2
-vs_tribe2 = swap(vs_tribe1)
-print(vs_tribe2)
+c1, d1, c2, d2 = triggers('Z')
+x = x_bot('Z')
+game = x + tribe2
 
-assert decider.proved(game, vs_tribe2, mirror(chain, 'Y'))
+both = 'X₂ ∧ Z₂'
+vs_tribe2 = f'¬□□⊥ → {both}'
+
+chain = []
 ```
 
-    ¬□□⊥ → X₂ ∧ Z₂
+### When X is a FairBot
+
+If `d1` is found before `c1`, the tribe 1 half of X is out of the way, and X is a FairBot of tribe 2.
+To it, playing 1 or 3 is defection.
+
+``` python
+d1_first = f'□{d1} ≺ □{c1}'
+x_is_fairbot = f'(X₂ ↔ □{c2} ≼ □{d2}) ∧ ((X₁ ∨ X₃) ↔ □{d2} ≺ □{c2})'
+if_d1_first = f'{d1_first} → {x_is_fairbot}'
+chain.append((x, if_d1_first))
+```
+
+Z is one, given that it never plays 1.
+
+``` python
+z_is_fairbot = f'(Z₂ ↔ □{cZ} ≼ □{dZ}) ∧ ((Z₁ ∨ Z₃) ↔ □{dZ} ≺ □{cZ})'
+chain.append((tribe2, z_is_fairbot))
+```
+
+### Cooperation is provable if true
+
+For X, that is easier for the decider without the conditional in X’s definition.
+A comparison that holds is provable.
+
+``` python
+x_plays_2 = x_unconditional('Z')[1]
+chain.append((x, x_plays_2))
+
+x_persists = 'X₂ → □X₂'
+chain.append(([x_plays_2], x_persists))
+```
+
+For Z it is immediate.
+
+``` python
+z_persists = 'Z₂ → □Z₂'
+chain.append((tribe2, z_persists))
+```
+
+### FairBot vs FairBot
+
+If `d1` is found before `c1`, it is FairBot vs FairBot, as before.
+There is the main lemma.
+
+``` python
+fairbot_lemma = f'{d1_first} ∧ □□X₂ ∧ □□Z₂ ∧ ¬□⊥ → {both}'
+chain.append(([if_d1_first, z_is_fairbot], fairbot_lemma))
+```
+
+From that, they cooperate in $\mathrm{PA}+1$.
+
+``` python
+fairbots_cooperate = f'{d1_first} ∧ ¬□⊥ → {both}'
+```
+
+The decider times out on this as one lemma, so it is spelled out, by Löb’s theorem.
+Suppose it is provable that they cooperate.
+`d1` found before `c1` is a comparison, so it is provable if it holds.
+Then it is provable that if $\mathrm{PA}$ is consistent, both play 2.
+
+``` python
+stays = f'{d1_first} → □({d1_first})'
+chain.append(([], stays))
+
+below = f'□({fairbots_cooperate}) ∧ {d1_first} → □(¬□⊥ → {both})'
+chain.append(([stays], below))
+```
+
+Then both provably provably play 2.
+If $\mathrm{PA}$ is inconsistent, everything is provable.
+If it is consistent, both play 2, and provably.
+
+``` python
+twice = f'□(¬□⊥ → {both}) → □□X₂ ∧ □□Z₂'
+chain.append(([x_persists, z_persists], twice))
+```
+
+So by the main lemma, they cooperate.
+
+``` python
+fairbot_step = f'□({fairbots_cooperate}) → ({fairbots_cooperate})'
+chain.append(([below, twice, fairbot_lemma], fairbot_step))
+```
+
+What follows from its own provability is true.
+
+``` python
+chain.append(([fairbot_step], fairbots_cooperate))
+```
+
+### Lemmas about the real game
+
+If $\mathrm{PA}+1$ is inconsistent, Z halts.
+
+``` python
+halts = '□□⊥ → Z₂ ∨ Z₃'
+chain.append((game, halts))
+```
+
+If $\mathrm{PA}$ is consistent, X doesn’t play 3.
+
+``` python
+never_3 = '¬□⊥ → ¬X₃'
+chain.append((game, never_3))
+```
+
+X plays at most one action.
+
+``` python
+chain.append((x, exclusive))
+```
+
+### Two cases
+
+Assume two consistency statements, and that Z provably halts.
+Either `d1` is provable or it isn’t.
+
+If it is, it is found before `c1`, which isn’t provable.
+
+``` python
+gave_up = f'¬□□⊥ ∧ □{d1} → {d1_first}'
+chain.append((['¬Z₁'], gave_up))
+```
+
+Then X is a FairBot, and they cooperate.
+
+``` python
+first_case = f'¬□□⊥ ∧ □{d1} → {both}'
+chain.append(([gave_up, fairbots_cooperate], first_case))
+```
+
+`d1` says that “Z plays 2 or 3” is proved before “X plays 2 or 3”.
+The first of those is proved, because Z provably halts.
+If `d1` isn’t provable, the second is proved too, and no later.
+
+``` python
+z_halts = '□(Z₂ ∨ Z₃)'
+x_2_or_3 = '□(X₂ ∨ X₃)'
+
+not_gave_up = f'{z_halts} ∧ ¬□{d1} → {x_2_or_3}'
+chain.append(([], not_gave_up))
+```
+
+X doesn’t play 3, so it provably provably plays 2.
+That is, `cZ` is provable.
+
+``` python
+then_cZ = f'¬□□⊥ ∧ {x_2_or_3} → □{cZ}'
+chain.append(([never_3, x_persists], then_cZ))
+```
+
+Then `dZ` isn’t provable.
+It says that “X plays 1 or 3” is proved, and that can’t be provable when X provably provably plays 2.
+
+``` python
+not_dZ = f'¬□□⊥ ∧ □{cZ} → ¬□{dZ}'
+chain.append(([exclusive], not_dZ))
+```
+
+With `cZ` provable and `dZ` not, Z plays 2, and provably plays 2.
+
+``` python
+z_plays_2 = f'□{cZ} ∧ ¬□{dZ} → ⊡Z₂'
+chain.append((tribe2, z_plays_2))
+```
+
+So `c2` is provable.
+
+``` python
+then_c2 = f'¬□□⊥ ∧ □{cZ} → □{c2}'
+chain.append(([not_dZ, z_plays_2], then_c2))
+```
+
+With `cZ` and `c2` both provable, both play 2.
+
+``` python
+main_lemma = f'□{cZ} ∧ □{c2} ∧ ¬□□⊥ → {both}'
+chain.append((game, main_lemma))
+```
+
+Putting the second case together, first from where X provably plays 2 or 3.
+
+``` python
+if_2_or_3 = f'¬□□⊥ ∧ {x_2_or_3} → {both}'
+chain.append(([then_cZ, then_c2, main_lemma], if_2_or_3))
+
+second_case = f'¬□□⊥ ∧ {z_halts} ∧ ¬□{d1} → {both}'
+chain.append(([not_gave_up, if_2_or_3], second_case))
+```
+
+Either way, if Z provably halts, the result holds.
+
+``` python
+if_z_halts = f'{z_halts} → ({vs_tribe2})'
+chain.append(([first_case, second_case], if_z_halts))
+```
+
+### Löb’s theorem
+
+Z provably halts if the result is provable.
+Where $\mathrm{PA}+1$ is consistent both play 2, and where it isn’t Z halts.
+
+``` python
+induction = f'□({vs_tribe2}) → {z_halts}'
+chain.append(([halts], induction))
+```
+
+So if the result is provable, it is true.
+
+``` python
+step = f'□({vs_tribe2}) → ({vs_tribe2})'
+chain.append(([induction, if_z_halts], step))
+```
+
+What follows from its own provability is true.
+
+``` python
+chain.append(([step], vs_tribe2))
+
+assert decider.proved(game, vs_tribe2, chain)
+```
 
 So $\mathrm{PA}+2$ proves X and Z both play 2.
