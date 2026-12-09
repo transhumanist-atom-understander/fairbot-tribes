@@ -100,8 +100,8 @@ I guess this isn't a simultaneous search bot as I defined it before, defined sol
 In fact it might be better to think of it in terms of multiple searches.
 Like a tribe 1 FairBot, it checks if $c_1$ is before $d_1$.
 And like a tribe 2 FairBot, it checks if $c_2$ is before $d_2$.
-It defects if both a tribe 1 and tribe 2 FairBot would have defected.
-If either would have cooperated, it goes with that, giving priority to whichever cooperation came earlier.
+It defects (action 3) if both a tribe 1 and tribe 2 FairBot would have defected.
+If either would have cooperated, it goes with their action, giving priority to whichever cooperation came earlier.
 
 ## Proof of cooperation too large to fit in this post
 
