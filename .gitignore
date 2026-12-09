@@ -1,2 +1,5 @@
 uv.lock
-theorems.csv
+__pycache__
+/.quarto/
+*.quarto_ipynb
+/decide-provability/
